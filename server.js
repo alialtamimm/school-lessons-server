@@ -2,6 +2,27 @@
 const express = require("express");
 const path = require("path");
 
+// loads the database details from config.env into process.env (config.env stays off github)
+require("dotenv").config({ path: "./config.env" });
+const { MongoClient } = require("mongodb");
+
+// connection string put together from config.env, so the password is never in the code
+const uri = process.env.MONGODB_PREFIX + process.env.MONGODB_USERNAME + ":" +
+    process.env.MONGODB_PASSWORD + process.env.MONGODB_URL;
+const client = new MongoClient(uri);
+const db = client.db("LondonLessons");
+
+// connects once when the server starts, so the terminal says straight away if it worked
+async function connectToMongoDB() {
+    try {
+        await client.connect();
+        console.log("connected to mongodb");
+    } catch (error) {
+        console.log("couldn't connect to mongodb: " + error.message);
+    }
+}
+connectToMongoDB();
+
 const app = express();
 
 // render picks the port when it's live, on my mac it's 3000
