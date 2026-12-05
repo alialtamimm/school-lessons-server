@@ -48,6 +48,13 @@ app.get("/", function(request, response) {
     response.send("London Lessons server is running");
 });
 
+// sends every lesson in the database back as json
+app.get("/lessons", async function(request, response) {
+    const collection = db.collection("lessons");
+    const results = await collection.find({}).toArray();
+    response.send(results);
+});
+
 // anything that didn't match a route above
 app.use(function(request, response) {
     response.status(404).send("Page not found");
