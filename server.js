@@ -114,6 +114,27 @@ app.get("/enrolment/:lessonid", async function(request, response) {
     response.send({ lessonID: lessonID, enrolment: total });
 });
 
+// sends every teacher back as json, each one has the ids of the lessons they teach
+app.get("/teachers", async function(request, response) {
+    const collection = db.collection("teachers");
+    const results = await collection.find({}).toArray();
+    response.send(results);
+});
+
+// the lessons one teacher teaches, e.g. /teachers/2/lessons
+app.get("/teachers/:id/lessons", async function(request, response) {
+    // the id comes from the address as text, but the teachers store it as a number
+    const teacherID = Number(request.params.id);
+    const teacher = await db.collection("teachers").findOne({ id: teacherID });
+    if (teacher === null) {
+        response.status(404).send("Teacher not found");
+        return;
+    }
+    // $in finds every lesson whose id is one of the teacher's lessonIDs
+    const lessons = await db.collection("lessons").find({ id: { $in: teacher.lessonIDs } }).toArray();
+    response.send(lessons);
+});
+
 // anything that didn't match a route above
 app.use(function(request, response) {
     response.status(404).send("Page not found");
