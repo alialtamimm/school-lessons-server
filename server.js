@@ -1,6 +1,7 @@
 // express server for london lessons
 const express = require("express");
 const path = require("path");
+const cors = require("cors");
 
 // loads the database details from config.env into process.env (config.env stays off github)
 require("dotenv").config({ path: "./config.env" });
@@ -33,6 +34,9 @@ app.use(function(request, response, next) {
     console.log(new Date().toLocaleString("en-GB") + " " + request.method + " " + request.url);
     next();
 });
+
+// lets the front end on github pages call this server from a different address
+app.use(cors());
 
 // lets the server read json sent in a request body (needed for post and put)
 app.use(express.json());
