@@ -4,7 +4,7 @@ const path = require("path");
 
 // loads the database details from config.env into process.env (config.env stays off github)
 require("dotenv").config({ path: "./config.env" });
-const { MongoClient } = require("mongodb");
+const { MongoClient, ObjectId } = require("mongodb");
 
 // connection string put together from config.env, so the password is never in the code
 const uri = process.env.MONGODB_PREFIX + process.env.MONGODB_USERNAME + ":" +
@@ -34,6 +34,9 @@ app.use(function(request, response, next) {
     next();
 });
 
+// lets the server read json sent in a request body (needed for post and put)
+app.use(express.json());
+
 // lesson images live in the images folder, so /images/culinary.jpg sends that file
 const imagesPath = path.resolve(__dirname, "images");
 app.use("/images", express.static(imagesPath));
@@ -53,6 +56,23 @@ app.get("/lessons", async function(request, response) {
     const collection = db.collection("lessons");
     const results = await collection.find({}).toArray();
     response.send(results);
+});
+
+// saves a new order in the orders collection, the body is the order the front end sends
+app.post("/orders", async function(request, response) {
+    const collection = db.collection("orders");
+    const result = await collection.insertOne(request.body);
+    response.send(result);
+});
+
+// changes any fields of one lesson to whatever is sent, e.g. { "spaces": 3 }
+// the :id in the address is the lesson's _id from the database
+app.put("/lessons/:id", async function(request, response) {
+    const collection = db.collection("lessons");
+    const query = { _id: new ObjectId(request.params.id) };
+    const updates = { $set: request.body };
+    const result = await collection.updateOne(query, updates);
+    response.send(result);
 });
 
 // anything that didn't match a route above
