@@ -1,0 +1,258 @@
+{
+    "info": {
+        "name": "London Lessons",
+        "description": "requests for my london lessons server. the server variable is the render address, change it to http://localhost:3000 to test on my mac",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "get all lessons",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "{{server}}/lessons",
+                    "host": [
+                        "{{server}}"
+                    ],
+                    "path": [
+                        "lessons"
+                    ]
+                },
+                "description": "every lesson in the lessons collection as json"
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"status is 200\", function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "save a new order",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{server}}/orders",
+                    "host": [
+                        "{{server}}"
+                    ],
+                    "path": [
+                        "orders"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"name\": \"Postman Test\",\n    \"phone\": \"07123456789\",\n    \"lessonIDs\": [\n        1,\n        3\n    ],\n    \"spaces\": [\n        1,\n        2\n    ]\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "description": "saves the body as a new order in the orders collection. lessonIDs and spaces line up, so this is 1 space of lesson 1 and 2 spaces of lesson 3"
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"status is 200\", function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "update a lesson",
+            "request": {
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{server}}/lessons/6b13b6c6f10f73ab1b9843cf",
+                    "host": [
+                        "{{server}}"
+                    ],
+                    "path": [
+                        "lessons",
+                        "6b13b6c6f10f73ab1b9843cf"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"spaces\": 5\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "description": "changes whatever fields are in the body for the lesson with that _id (this one is culinary). any field works, e.g. { \"price\": 125 }"
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"status is 200\", function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "search lessons",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "{{server}}/search?q=west",
+                    "host": [
+                        "{{server}}"
+                    ],
+                    "path": [
+                        "search"
+                    ],
+                    "query": [
+                        {
+                            "key": "q",
+                            "value": "west"
+                        }
+                    ]
+                },
+                "description": "lessons with the text in their subject, location, price or spaces"
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"status is 200\", function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "enrolment for a lesson",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "{{server}}/enrolment/1",
+                    "host": [
+                        "{{server}}"
+                    ],
+                    "path": [
+                        "enrolment",
+                        "1"
+                    ]
+                },
+                "description": "how many spaces of lesson 1 have been bought across every order"
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"status is 200\", function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "get all teachers",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "{{server}}/teachers",
+                    "host": [
+                        "{{server}}"
+                    ],
+                    "path": [
+                        "teachers"
+                    ]
+                },
+                "description": "every teacher with the ids of the lessons they teach"
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"status is 200\", function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "lessons for a teacher",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "{{server}}/teachers/2/lessons",
+                    "host": [
+                        "{{server}}"
+                    ],
+                    "path": [
+                        "teachers",
+                        "2",
+                        "lessons"
+                    ]
+                },
+                "description": "the lessons teacher 2 teaches"
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"status is 200\", function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "server",
+            "value": "https://m01042238-london-lessons.onrender.com"
+        }
+    ]
+}
