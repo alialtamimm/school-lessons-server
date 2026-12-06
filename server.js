@@ -62,6 +62,25 @@ app.get("/lessons", async function(request, response) {
     response.send(results);
 });
 
+// search, e.g. /search?q=so finds lessons with "so" in the subject, location, price or spaces
+app.get("/search", async function(request, response) {
+    const text = (request.query.q || "").toLowerCase();
+    const collection = db.collection("lessons");
+    const lessons = await collection.find({}).toArray();
+    let results = [];
+    for (let lesson of lessons) {
+        // every field as lowercase text, so "so" matches "Soho" and "12" matches 120
+        const fields = [String(lesson.subject), String(lesson.location), String(lesson.price), String(lesson.spaces)];
+        for (let field of fields) {
+            if (field.toLowerCase().includes(text)) {
+                results.push(lesson);
+                break;
+            }
+        }
+    }
+    response.send(results);
+});
+
 // saves a new order in the orders collection, the body is the order the front end sends
 app.post("/orders", async function(request, response) {
     const collection = db.collection("orders");
