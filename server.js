@@ -98,6 +98,22 @@ app.put("/lessons/:id", async function(request, response) {
     response.send(result);
 });
 
+// how many spaces of one lesson have been bought, e.g. /enrolment/1 adds up lesson 1 from every order
+app.get("/enrolment/:lessonid", async function(request, response) {
+    // the id comes from the address as text, but the orders store it as a number
+    const lessonID = Number(request.params.lessonid);
+    const collection = db.collection("orders");
+    // only the orders that have this lesson somewhere in their lessonIDs
+    const orders = await collection.find({ lessonIDs: lessonID }).toArray();
+    let total = 0;
+    for (let order of orders) {
+        // lessonIDs and spaces line up, so this lesson's spaces are in the same position
+        const position = order.lessonIDs.indexOf(lessonID);
+        total = total + order.spaces[position];
+    }
+    response.send({ lessonID: lessonID, enrolment: total });
+});
+
 // anything that didn't match a route above
 app.use(function(request, response) {
     response.status(404).send("Page not found");
